@@ -13,8 +13,8 @@
 | `flutter_launcher_icons` | مكتمل | قسم `flutter_launcher_icons` في `pubspec.yaml` + أيقونات مولّدة في `mipmap-*` |
 | Splash Screen | مكتمل | `mobile/lib/screens/splash_screen.dart` + `android/.../drawable/launch_background.xml` |
 | Laravel | مكتمل | `backend/` — Laravel 11 (composer.json + bootstrap + config + routes) |
-| PHP | مكتمل | 59 ملف PHP في `backend/` (Controllers, Models, Requests, Resources, Notifications, Services) |
-| REST API | مكتمل | `backend/routes/api.php` — 15 نقطة تحت `/api/v1`، موثّقة في `docs/API.md` |
+| PHP | مكتمل | 71 ملف PHP في `backend/` (بدون vendor) — فحص نحوي بـ `php -l`: 0 أخطاء |
+| REST API | مكتمل | `backend/routes/api.php` — 16 مساراً فعلياً (مؤكد بـ `route:list`)، موثّقة في `docs/API.md` |
 | Laravel Validation | مكتمل | `backend/app/Http/Requests/Api/*` (6 FormRequests) + `$request->validate` في الكتالوج |
 | Laravel Notifications / Mail | مكتمل | `PasswordResetCodeNotification`, `PasswordChangedNotification`, `WelcomeNotification` |
 | Authentication | مكتمل | Laravel Sanctum + `AuthController` + `auth:sanctum` middleware |
@@ -119,9 +119,9 @@
 | Flutter | مكتمل | ملفات المشروع في `mobile/lib` (31 ملف Dart) |
 | Dart | مكتمل | كل الواجهات والنماذج بـ Dart |
 | Laravel | مكتمل | `backend/` (Laravel 11) |
-| PHP | مكتمل | 59 ملف PHP — فحص نحوي: 0 أخطاء |
+| PHP | مكتمل | 71 ملف PHP في `backend/` (بدون vendor) — فحص `php -l`: 0 أخطاء |
 | MySQL | مكتمل | `database/schema.sql` + 6 migrations |
-| REST API | مكتمل | 15 نقطة موثّقة في `docs/API.md` |
+| REST API | مكتمل | 16 مساراً فعلياً موثّقة في `docs/API.md`، ومؤكدة بـ `php artisan route:list` |
 | Onboarding | مكتمل | `onboarding_screen.dart` — 3 شاشات + حفظ الحالة |
 | Splash Screen | مكتمل | `splash_screen.dart` + فحص SharedPreferences |
 | Sign Up | مكتمل | `signup_screen.dart` + `POST /register` |
@@ -134,16 +134,40 @@
 | Home API | مكتمل | `GET /home` + `ProductResource` |
 | flutter_launcher_icons | مكتمل | إعداد في `pubspec.yaml` + أيقونات مولّدة فعلياً |
 
-## ز) قيود يجب الإفصاح عنها
+## ز) ما نُفِّذ فعلياً وما لم يُنفَّذ
 
-1. **التشغيل الفعلي لم يُنفَّذ في هذه البيئة.** لا تتوفر PHP/Composer/MySQL/Flutter SDK هنا،
-   لذلك لم تُشغَّل `php artisan test` ولا `flutter run`. تم فقط:
-   - فحص نحوي لكل ملفات PHP (0 أخطاء)
-   - فحص بنيوي واستيرادات لكل ملفات Dart (0 مشاكل)
-   - توليد أيقونات التطبيق فعلياً بجميع المقاسات
-2. **أيقونات iOS غير مولّدة.** ملفات منصة iOS غير مضمنة (المشروع مُهيأ لـ Android). لتوليد أيقونة iOS
-   بعد `flutter create --platforms=ios .` اجعل `ios: true` في `pubspec.yaml` ثم `dart run flutter_launcher_icons`.
-3. **البريد افتراضياً `log`.** رمز الـ OTP يُكتب في `storage/logs/laravel.log` حتى تُدخل بيانات SMTP
-   حقيقية. التدفق نفسه كامل ولا يعتمد على مزود معيّن.
-4. **HTTPS في الإنتاج.** التطبيق يستخدم HTTP محلياً؛ يجب تفعيل `usesCleartextTraffic` للاختبار المحلي
-   أو استخدام HTTPS في الإنتاج.
+### نُفِّذ فعلياً ومُثبت بناتج أوامر
+
+| التحقق | الأمر | النتيجة |
+|---|---|---|
+| تثبيت حزم Laravel | `composer install` | ✅ نجح (PHP 8.3.37 / Composer 2.11.3) |
+| مسارات الـ API | `php artisan route:list --path=api` | ✅ 16 مساراً بلا تعارض |
+| اختبارات الخادم | `php artisan test` | ✅ **31 ناجح / 0 فشل — 153 تحقّقاً** |
+| صحة هاش الحساب التجريبي | `Hash::check('Password123', $hash)` | ✅ `true` |
+| دخول الحساب التجريبي عبر الـ API | `POST /api/v1/login` | ✅ 200 + token |
+| إعادة الـ seed بلا تكرار | `seed(DatabaseSeeder::class)` مرتين | ✅ 1 مستخدم / 4 أقسام / 6 منتجات |
+| صلاحية Gradle Wrapper JAR | فحص ZIP + محتوى | ✅ 43,462 بايت، يحتوي `GradleWrapperMain.class` |
+| فحص نحوي لكل ملفات PHP | PHP Parser | ✅ 0 أخطاء |
+| بنية Dart واستيراداتها | فحص برمجي | ✅ 0 مشاكل |
+| أيقونات التطبيق | `mipmap-*` + `anydpi-v26` | ✅ 5 كثافات + أيقونة تكيّفية |
+
+### لم يُنفَّذ — أدوات غير متوفرة في بيئة الإعداد
+
+1. **`flutter analyze` / `flutter test` / `flutter build apk --debug`** — لا يوجد Flutter SDK ولا JDK
+   ولا Android SDK في هذه البيئة. الأوامر جاهزة في `docs/TESTING.md` §2 و §3.
+2. **بناء Gradle فعلي للـ APK** — لم يُنفَّذ للسبب نفسه؛ تم التحقق يدوياً من توافق
+   Gradle 8.6 ↔ AGP 8.1.0 ↔ Kotlin 1.9.22 ↔ Java 17 فقط.
+3. **تشغيل خادم MySQL حقيقي** — لا يوجد MySQL server هنا؛ الاختبارات عُملت على SQLite في الذاكرة،
+   وقد مُرِّرت `database/schema.sql` و`seed.sql` بمراجعة مطابقة للـ migrations.
+4. **إرسال بريد SMTP حقيقي** — لا توجد بيانات مزوّد. المسار يعمل `log` محلياً و`array` في الاختبارات،
+   و`PasswordResetCodeNotification` جاهز لـ SMTP بمجرد تعبئة متغيرات البيئة.
+5. **اختبار واجهة التطبيق على جهاز/محاكي** — يتطلب تشغيل الخادم و Flutter معاً.
+
+### ملاحظات تشغيلية
+
+- **أيقونات iOS غير مولّدة.** المشروع مُهيأ لـ Android. بعد `flutter create --platforms=ios .`
+  اجعل `ios: true` في `pubspec.yaml` ثم `dart run flutter_launcher_icons`.
+- **البريد افتراضياً `log`.** رمز الـ OTP يُكتب في `storage/logs/laravel.log` حتى تُدخل بيانات SMTP.
+  للوصول إلى الرمز: `tail -n 40 storage/logs/laravel.log`.
+- **HTTP في التطوير فقط.** `usesCleartextTraffic` موجود في `android/app/src/debug/AndroidManifest.xml`
+  ولا يوجد في `src/main`. نسخة release تقبل HTTPS فقط، ولا يوجد أي تجاوز لفحص الشهادات.

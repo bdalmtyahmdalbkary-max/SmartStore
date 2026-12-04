@@ -194,9 +194,10 @@ http://10.0.2.2:8000/api/v1
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1
 ```
 
-> **ملاحظة HTTP:** التطبيق يتصل بخادم HTTP محلي. أضف `android:usesCleartextTraffic="true"` إلى وسم `<application>` في
-> `android/app/src/main/AndroidManifest.xml` إذا منع أندرويد 9+ الاتصال غير المشفّر في بيئة اختبار محلية.
-> في الإنتاج استخدم HTTPS.
+> **ملاحظة HTTP:** الاتصال بالخادم المحلي يتم عبر HTTP غير مشفّر، لذا فإن
+> `android:usesCleartextTraffic="true"` موجود في **`android/app/src/debug/AndroidManifest.xml` فقط**.
+> لا يحتوي `src/main/AndroidManifest.xml` (المستخدم في بناء الـ release) على هذا الإعداد،
+> أي أن نسخة الإنتاج تقبل اتصالات HTTPS المشفّرة فقط ولا يتم تجاوز فحص الشهادات إطلاقًا.
 
 ### 5.2 توليد أيقونة التطبيق
 
