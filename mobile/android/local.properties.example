@@ -1,0 +1,4 @@
+sdk.dir=CHANGE_ME_TO_YOUR_ANDROID_SDK_PATH
+flutter.sdk=CHANGE_ME_TO_YOUR_FLUTTER_SDK_PATH
+flutter.versionCode=1
+flutter.versionName=1.0.0

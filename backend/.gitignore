@@ -1,0 +1,23 @@
+# Laravel
+/vendor/
+/node_modules/
+/public/storage/
+/public/hot
+/storage/*.key
+
+# البيئة والأسرار — لا تُرفع أبداً
+.env
+.env.backup
+.env.production
+*.pem
+
+# قاعدة البيانات المحلية
+/database/*.sqlite
+/database/*.sqlite-journal
+
+# ملفات مؤقتة
+.phpunit.result.cache
+.phpunit.cache/
+/.idea
+/.vscode
+.DS_Store

@@ -1,0 +1,38 @@
+name: smart_store
+description: Smart Store — Flutter storefront powered by a Laravel REST API and MySQL.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  # يتطلب Flutter 3.27+ (Dart 3.6+) لاستخدام Color.withValues و PopScope.
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/brand/
+    - assets/images/products/
+
+# أيقونة التطبيق — تُولَّد بالأمر:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: false
+  image_path: "assets/images/brand/app-icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#101B18"
+  adaptive_icon_foreground: "assets/images/brand/app-icon.png"
+  remove_alpha_ios: true

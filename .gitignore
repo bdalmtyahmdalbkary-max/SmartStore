@@ -1,0 +1,18 @@
+# مفاتيح وأسرار
+.env
+*.pem
+*.key
+*.jks
+*.keystore
+
+# مخرجات البناء
+build/
+dist/
+.vite/
+node_modules/
+
+# بيئة التطوير
+.idea/
+.vscode/
+.DS_Store
+*.log
